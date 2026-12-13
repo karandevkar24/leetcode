@@ -20,7 +20,7 @@ produces a positive number! For example, in `[-10, -10, 1, 3, 2]`:
 - Product of 2 smallest & 1 largest: (-10) * (-10) * 3 = 300
 
 Therefore, the maximum product will always be one of two candidates:
-  1. `largest * second * third` (All positive, or all negative arrays)
+  1. `largest * second * third` (All positive)
   2. `largest * smallest * s_smallest` (Two big negatives * largest positive)
 
 STEP-BY-STEP BREAKDOWN:
