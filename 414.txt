@@ -1,0 +1,141 @@
+================================================================================
+LeetCode 414: Third Maximum Number
+================================================================================
+
+PROBLEM STATEMENT:
+Given an integer array `nums`, return the third distinct maximum number in this 
+array. If the third maximum does not exist, return the maximum number.
+
+--------------------------------------------------------------------------------
+INTUITION & APPROACH:
+--------------------------------------------------------------------------------
+Instead of sorting the array (which takes O(N log N) time) or using extra data 
+structures like a Set or Heap, we can solve this in a single pass by tracking 
+the top three distinct maximums using three variables: `largest`, `second`, and 
+`third`.
+
+STEP-BY-STEP BREAKDOWN:
+1. Initialization:
+   Declare three variables (`largest`, `second`, `third`) and initialize all of 
+   them to negative infinity (`-inf`). This ensures that even if the array 
+   contains very small negative numbers, our comparisons will still work accurately.
+
+2. Iteration:
+   Loop through each element `num` in the `nums` array.
+
+3. Updating the Top Three Distinct Elements:
+   For every incoming element `num`, we evaluate three conditions using strict 
+   inequalities (`<` and `>`). Using strict inequalities automatically ignores 
+   duplicate numbers!
+
+   - Case A: `num > largest` (New Overall Maximum)
+     We found a new largest number. Shift the existing values down the podium:
+     * `third` becomes `second`
+     * `second` becomes `largest`
+     * `largest` becomes `num`
+
+   - Case B: `second < num < largest` (New Second Maximum)
+     The number is smaller than `largest`, so `largest` stays unchanged. However, 
+     it beats `second`. Shift `second` down to `third`:
+     * `third` becomes `second`
+     * `second` becomes `num`
+
+   - Case C: `third < num < second` (New Third Maximum)
+     The number only beats `third`. Update `third` directly:
+     * `third` becomes `num`
+
+4. Edge Case Handling (Fewer than 3 distinct numbers):
+   After the loop finishes, check if `third` is still equal to `-inf`. If it is, 
+   that means there were fewer than 3 distinct numbers in the array (e.g., `[1, 2]` 
+   or `[2, 2, 3, 1]` -> wait, `[2, 2, 1]` has only 2 distinct). In this case, 
+   per the problem rules, return `largest`.
+
+5. Final Result:
+   Otherwise, return `third`.
+
+--------------------------------------------------------------------------------
+VISUAL WALKTHROUGH (ASCII DIAGRAMS):
+--------------------------------------------------------------------------------
+
+1. THE SHIFTING MECHANISM:
+
+   [Case A: num > largest]          [Case B: second < num < largest]
+    
+    largest ──┐                      largest (unchanged)
+              ▼                     
+    second  ──┼─► becomes largest    second  ──┐
+              │                                ▼
+    third   ──┼─► becomes second     third   ──┼─► becomes second
+              │                                │
+    (dropped) └─► becomes third      (dropped) └─► becomes third
+
+
+2. DRY RUN EXAMPLE: `nums = [2, 2, 3, 1]`
+
+   Initial State:
+   largest = -inf | second = -inf | third = -inf
+
+   Step 1: num = 2 (2 > largest)
+   ┌─────────┬─────────┬─────────┐
+   │ largest │ second  │  third  │
+   ├─────────┼─────────┼─────────┤
+   │    2    │  -inf   │  -inf   │
+   └─────────┴─────────┴─────────┘
+
+   Step 2: num = 2 (Duplicate! Fails all strict < checks -> Ignored)
+   ┌─────────┬─────────┬─────────┐
+   │ largest │ second  │  third  │
+   ├─────────┼─────────┼─────────┤
+   │    2    │  -inf   │  -inf   │
+   └─────────┴─────────┴─────────┘
+
+   Step 3: num = 3 (3 > largest -> Shift values down)
+   ┌─────────┬─────────┬─────────┐
+   │ largest │ second  │  third  │
+   ├─────────┼─────────┼─────────┤
+   │    3    │    2    │  -inf   │
+   └─────────┴─────────┴─────────┘
+
+   Step 4: num = 1 (third < 1 < second -> Update third)
+   ┌─────────┬─────────┬─────────┐
+   │ largest │ second  │  third  │
+   ├─────────┼─────────┼─────────┤
+   │    3    │    2    │    1    │
+   └─────────┴─────────┴─────────┘
+
+   End of Loop: `third` is 1 (not -inf). Return 1.
+
+--------------------------------------------------------------------------------
+COMPLEXITY ANALYSIS:
+--------------------------------------------------------------------------------
+* Time Complexity:  O(N) 
+  We iterate through the array of size N exactly once, performing O(1) 
+  constant-time comparisons at each step.
+
+* Space Complexity: O(1) 
+  We only use three extra variables (`largest`, `second`, `third`), regardless 
+  of the input array size.
+
+--------------------------------------------------------------------------------
+PYTHON SOLUTION:
+--------------------------------------------------------------------------------
+class Solution:
+    def thirdMax(self, nums: list[int]) -> int:
+        largest = float('-inf')
+        second = float('-inf')
+        third = float('-inf')
+        
+        for i in range(len(nums)):
+            if largest < nums[i]:
+                third = second
+                second = largest
+                largest = nums[i]
+            elif second < nums[i] < largest:
+                third = second
+                second = nums[i]
+            elif third < nums[i] < second:
+                third = nums[i]
+                
+        if third == float('-inf'):
+            return largest
+        return third
