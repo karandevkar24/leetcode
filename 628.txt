@@ -1,0 +1,177 @@
+================================================================================
+LeetCode 628: Maximum Product of Three Numbers
+================================================================================
+
+PROBLEM STATEMENT:
+Given an integer array `arr`, find three numbers whose product is maximum and 
+return the maximum product.
+
+--------------------------------------------------------------------------------
+INTUITION & APPROACH:
+--------------------------------------------------------------------------------
+Instead of sorting the array (which takes O(N log N) time), we can solve this 
+in a single O(N) pass by tracking 5 key values: the three largest numbers and 
+the two smallest numbers.
+
+WHY DO WE NEED THE TWO SMALLEST NUMBERS?
+If the array contains negative numbers, multiplying two large negative numbers 
+produces a positive number! For example, in `[-10, -10, 1, 3, 2]`:
+- Product of 3 largest:  3 * 2 * 1 = 6
+- Product of 2 smallest & 1 largest: (-10) * (-10) * 3 = 300
+
+Therefore, the maximum product will always be one of two candidates:
+  1. `largest * second * third` (All positive, or all negative arrays)
+  2. `largest * smallest * s_smallest` (Two big negatives * largest positive)
+
+STEP-BY-STEP BREAKDOWN:
+1. Initialization:
+   - Declare `largest`, `second`, and `third` and set them to negative infinity 
+     (`-inf`).
+   - Declare `smallest` and `s_smallest` (second smallest) and set them to 
+     positive infinity (`inf`).
+
+2. Single-Pass Iteration:
+   Loop through each element `arr[i]` in the array. Because duplicate values ARE 
+   allowed in this problem (unlike LeetCode 414), we use non-strict inequalities 
+   (`<=` and `>=`) so duplicate extreme values are properly recorded.
+
+3. Updating the Two Smallest Elements:
+   - Case 1: `arr[i] <= smallest`
+     We found a new overall minimum (or a tie with the current minimum). Shift 
+     the old `smallest` down to `s_smallest`, and update `smallest = arr[i]`.
+   - Case 2: `arr[i] <= s_smallest`
+     The element is greater than `smallest`, but smaller than or equal to 
+     `s_smallest`. Update `s_smallest = arr[i]`.
+
+4. Updating the Three Largest Elements:
+   - Case A: `arr[i] > largest` (New Overall Maximum)
+     Shift the top values down the podium:
+     * `third` becomes `second`
+     * `second` becomes `largest`
+     * `largest` becomes `arr[i]`
+   - Case B: `second <= arr[i] <= largest` (New Second Maximum / Duplicate Largest)
+     Shift `second` down to `third`, and update `second = arr[i]`.
+   - Case C: `third <= arr[i] <= second` (New Third Maximum / Duplicate Second)
+     Update `third = arr[i]`.
+
+5. Calculating & Comparing Candidates:
+   - Calculate `pro1 = largest * smallest * s_smallest`
+   - Calculate `pro2 = largest * second * third`
+   - If `len(arr) > 3`, return `max(pro1, pro2)`.
+   - Edge Case: If the array contains only 3 elements (`len(arr) == 3`), there 
+     is only one possible triplet, so directly return `arr[0] * arr[1] * arr[2]`.
+
+--------------------------------------------------------------------------------
+VISUAL WALKTHROUGH (ASCII DIAGRAMS):
+--------------------------------------------------------------------------------
+
+1. TRACKING EXTREMES ON A NUMBER LINE:
+
+   Negative Side                                       Positive Side
+   ◄───────────────────────────────────────────────────────────────►
+   [ smallest ]   [ s_smallest ]  ...  [ third ] [ second ] [ largest ]
+        │               │                  │         │          │
+        └───────┬───────┘                  └────┬────┴────┬─────┘
+                │                               │         │
+                │         Candidate 1           │         │
+                └──────────────► ( smallest * s_smallest * largest )
+                                                │         │
+                          Candidate 2           │         │
+                                 ( third   *   second   * largest )
+
+
+2. DRY RUN EXAMPLE: `arr = [-4, -3, -2, -1, 60]`
+
+   Initial State:
+   smallest = inf | s_smallest = inf
+   largest = -inf | second = -inf | third = -inf
+
+   Step 1: arr[0] = -4
+   ┌──────────┬────────────┐   ┌─────────┬─────────┬─────────┐
+   │ smallest │ s_smallest │   │ largest │ second  │  third  │
+   ├──────────┼────────────┤   ├─────────┼─────────┼─────────┤
+   │    -4    │    inf     │   │   -4    │  -inf   │  -inf   │
+   └──────────┴────────────┘   └─────────┴─────────┴─────────┘
+
+   Step 2: arr[1] = -3
+   ┌──────────┬────────────┐   ┌─────────┬─────────┬─────────┐
+   │ smallest │ s_smallest │   │ largest │ second  │  third  │
+   ├──────────┼────────────┤   ├─────────┼─────────┼─────────┤
+   │    -4    │     -3     │   │   -3    │   -4    │  -inf   │
+   └──────────┴────────────┘   └─────────┴─────────┴─────────┘
+
+   Step 3: arr[2] = -2
+   ┌──────────┬────────────┐   ┌─────────┬─────────┬─────────┐
+   │ smallest │ s_smallest │   │ largest │ second  │  third  │
+   ├──────────┼────────────┤   ├─────────┼─────────┼─────────┤
+   │    -4    │     -3     │   │   -2    │   -3    │   -4    │
+   └──────────┴────────────┘   └─────────┴─────────┴─────────┘
+
+   Step 4: arr[3] = -1
+   ┌──────────┬────────────┐   ┌─────────┬─────────┬─────────┐
+   │ smallest │ s_smallest │   │ largest │ second  │  third  │
+   ├──────────┼────────────┤   ├─────────┼─────────┼─────────┤
+   │    -4    │     -3     │   │   -1    │   -2    │   -3    │
+   └──────────┴────────────┘   └─────────┴─────────┴─────────┘
+
+   Step 5: arr[4] = 60
+   ┌──────────┬────────────┐   ┌─────────┬─────────┬─────────┐
+   │ smallest │ s_smallest │   │ largest │ second  │  third  │
+   ├──────────┼────────────┤   ├─────────┼─────────┼─────────┤
+   │    -4    │     -3     │   │   60    │   -1    │   -2    │
+   └──────────┴────────────┘   └─────────┴─────────┴─────────┘
+
+   Final Comparison:
+   - pro1 = 60 * (-4) * (-3) = 720
+   - pro2 = 60 * (-1) * (-2) = 120
+   Since pro1 > pro2, return 720.
+
+--------------------------------------------------------------------------------
+COMPLEXITY ANALYSIS:
+--------------------------------------------------------------------------------
+* Time Complexity:  O(N)
+  We traverse the array of length N only once, updating our 5 tracking variables 
+  in O(1) constant time per iteration.
+
+* Space Complexity: O(1)
+  We only allocate 5 variables (`smallest`, `s_smallest`, `largest`, `second`, 
+  `third`), using constant extra memory regardless of input size.
+
+--------------------------------------------------------------------------------
+PYTHON SOLUTION:
+--------------------------------------------------------------------------------
+class Solution:
+    def maximumProduct(self, arr: list[int]) -> int:
+        smallest = float('inf')
+        s_smallest = float('inf')
+        third = float('-inf')
+        second = float('-inf')
+        largest = float('-inf')
+        
+        for i in range(len(arr)):
+            if smallest >= arr[i]:
+                s_smallest = smallest
+                smallest = arr[i]
+            elif s_smallest >= arr[i]:
+                s_smallest = arr[i]
+
+            if largest < arr[i]:
+                third = second
+                second = largest
+                largest = arr[i]
+            elif third <= arr[i] <= second:
+                third = arr[i]
+            elif second <= arr[i] <= largest:
+                third = second
+                second = arr[i]
+                
+        pro1 = largest * smallest * s_smallest
+        pro2 = largest * second * third
+
+        if len(arr) > 3:
+            if pro1 > pro2:
+                return pro1
+            else:
+                return pro2
+        else:
+            return arr[0] * arr[1] * arr[2]
