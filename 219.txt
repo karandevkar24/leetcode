@@ -1,0 +1,124 @@
+================================================================================
+LeetCode 219: Contains Duplicate II
+================================================================================
+
+PROBLEM STATEMENT:
+Given an integer array `nums` and an integer `k`, return `true` if there are two 
+distinct indices `i` and `j` in the array such that `nums[i] == nums[j]` and 
+`abs(i - j) <= k`.
+
+--------------------------------------------------------------------------------
+INTUITION & APPROACH (SLIDING WINDOW + HASHSET):
+--------------------------------------------------------------------------------
+A brute-force approach would check every pair of elements within distance `k` 
+(taking O(N * k) time). 
+
+Instead, we combine a **Sliding Window** of size `k` with a **HashSet (`set()`)** 
+to solve this in O(N) time. The HashSet acts as a "memory window" that only 
+holds the last `k` elements we have seen. If a duplicate appears while it is 
+still inside this window, we know its distance from the previous occurrence is 
+`<= k`!
+
+STEP-BY-STEP BREAKDOWN:
+1. Initialization:
+   Create an empty HashSet named `hset` to store the elements inside our current 
+   sliding window.
+
+2. Iteration:
+   Loop through the array using index `i` from `0` to `len(nums) - 1`.
+
+3. Duplicate Check Within Window:
+   Check if `nums[i]` is already in `hset`.
+   - Since `hset` strictly maintains only elements within distance `k` of the 
+     current index `i`, finding `nums[i]` in `hset` guarantees that `abs(i - j) <= k`.
+   - Immediately return `True`.
+
+4. Add Current Element to Window:
+   If `nums[i]` is not in `hset`, add it to `hset`.
+
+5. Maintain Window Size (`len(hset) > k`):
+   We only care about elements within distance `k` for future iterations. 
+   - If the size of `hset` grows larger than `k`, the oldest element in our 
+     window is now too far away (`> k` distance from the next index).
+   - Remove the element that is `k` steps behind our current position using 
+     `hset.remove(nums[i - k])`. This slides the window forward by 1 step.
+
+6. Final Result:
+   If the loop finishes without finding any nearby duplicates within distance 
+   `k`, return `False`.
+
+--------------------------------------------------------------------------------
+VISUAL WALKTHROUGH (ASCII DIAGRAMS):
+--------------------------------------------------------------------------------
+
+1. HOW THE SLIDING WINDOW MOVES (`k = 2`):
+
+   Index:    0     1     2     3
+   Array:  [ 1 ,   2 ,   3 ,   1 ]
+
+   At i = 2: Window covers indices [0, 1, 2] -> hset = {1, 2, 3}
+             len(hset) is 3 (> k), so we drop index (2 - 2) = 0 (`nums[0] = 1`).
+   
+   Window slides right ──►
+             ┌───────────┐
+   Array:  [ 1 ,   2 ,   3 ,   1 ]
+             ▲     ▲     ▲     ▲
+          Dropped  └─ hset ┘  Next check (`1` is no longer in hset!)
+
+
+2. DRY RUN EXAMPLE 1 (Valid Nearby Duplicate): `nums = [1, 0, 1, 1], k = 1`
+
+   Initial: hset = {}
+
+   Step 1: i = 0, nums[0] = 1
+   - 1 in hset? No -> Add 1 -> hset = {1}
+   - len(hset) > 1? No (len is 1)
+
+   Step 2: i = 1, nums[1] = 0
+   - 0 in hset? No -> Add 0 -> hset = {1, 0}
+   - len(hset) > 1? Yes (len is 2) -> Remove nums[1 - 1] = nums[0] (1)
+   - hset becomes: {0}
+
+   Step 3: i = 2, nums[2] = 1
+   - 1 in hset? No -> Add 1 -> hset = {0, 1}
+   - len(hset) > 1? Yes (len is 2) -> Remove nums[2 - 1] = nums[1] (0)
+   - hset becomes: {1}
+
+   Step 4: i = 3, nums[3] = 1
+   - 1 in hset? YES! (Distance is 3 - 2 = 1 <= k)
+   - Return True!
+
+
+3. DRY RUN EXAMPLE 2 (Duplicate Too Far): `nums = [1, 2, 3, 1], k = 2`
+
+   - i = 0 (val 1): hset = {1}
+   - i = 1 (val 2): hset = {1, 2}
+   - i = 2 (val 3): hset = {1, 2, 3} -> len > 2 -> Remove nums[0] (1) -> hset = {2, 3}
+   - i = 3 (val 1): 1 not in {2, 3} -> Add 1 -> len > 2 -> Remove nums[1] (2) -> hset = {3, 1}
+   
+   End of Loop: Return False.
+
+--------------------------------------------------------------------------------
+COMPLEXITY ANALYSIS:
+--------------------------------------------------------------------------------
+* Time Complexity:  O(N)
+  We iterate through the array of N elements once. HashSet operations (`in`, 
+  `add`, and `remove`) each take O(1) average time.
+
+* Space Complexity: O(min(N, k))
+  Because we remove the oldest element whenever `len(hset) > k`, the HashSet 
+  never stores more than `k + 1` elements at any point in time.
+
+--------------------------------------------------------------------------------
+PYTHON SOLUTION:
+--------------------------------------------------------------------------------
+class Solution:
+    def containsNearbyDuplicate(self, nums: list[int], k: int) -> bool:
+        hset = set()
+        for i in range(len(nums)):
+            if nums[i] in hset:
+                return True
+            hset.add(nums[i])
+            if len(hset) > k:
+                hset.remove(nums[i - k])
+        return False
