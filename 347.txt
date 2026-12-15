@@ -1,0 +1,124 @@
+================================================================================
+LeetCode 347: Top K Frequent Elements
+================================================================================
+
+PROBLEM STATEMENT:
+Given an integer array `nums` and an integer `k`, return the `k` most frequent 
+elements. You may return the answer in any order.
+
+--------------------------------------------------------------------------------
+INTUITION & APPROACH (HASH MAP + TUPLE SORTING):
+--------------------------------------------------------------------------------
+To find the `k` most frequent elements, we first need to know how many times 
+each unique number appears in the array. A Hash Map (Python dictionary) allows 
+us to count these frequencies in a single O(N) pass.
+
+Once we have the frequencies, we need to rank the numbers from highest frequency 
+to lowest. In Python, sorting a list of tuples automatically sorts based on the 
+**first element** of each tuple. By storing pairs as `(frequency, number)`, we 
+can easily sort them in descending order and extract the top `k` numbers!
+
+STEP-BY-STEP BREAKDOWN:
+1. Frequency Counting (Hash Map):
+   - Create an empty dictionary named `freq`.
+   - Iterate through each `num` in `nums`:
+     * If `num` is already a key in `freq`, increment its count (`freq[num] += 1`).
+     * Otherwise, initialize its count to 1 (`freq[num] = 1`).
+
+2. Preparing for Sorting (Tuple List):
+   - Create an empty list named `freq_list`.
+   - Iterate through every `(key, value)` pair in `freq.items()`, where `key` is 
+     the number from `nums` and `value` is its frequency.
+   - Append `(value, key)` to `freq_list`. Placing `value` (the count) first 
+     ensures Python sorts by frequency rather than by the number itself.
+
+3. Descending Sort:
+   - Sort `freq_list` in descending order using `freq_list.sort(reverse=True)`. 
+     Now, the tuples with the highest frequencies sit at the front of the list.
+
+4. Extracting Top `k` Elements:
+   - Create an empty list named `result`.
+   - Loop `i` from `0` to `k - 1`, appending `freq_list[i][1]` (the original 
+     number) to `result`.
+   - Return `result`.
+
+--------------------------------------------------------------------------------
+VISUAL WALKTHROUGH (ASCII DIAGRAMS):
+--------------------------------------------------------------------------------
+
+1. DATA TRANSFORMATION PIPELINE:
+
+   Input Array          Frequency Map         Tuple List (val, key)      Sorted Descending       Result (k=2)
+   [1,1,1,2,2,3]  ──►  { 1: 3,              ──►  [ (3, 1),             ──►  [ (3, 1),          ──►  [ 1, 2 ]
+                         2: 2,                     (2, 2),                    (2, 2),
+                         3: 1 }                    (1, 3) ]                   (1, 3) ]
+
+
+2. DRY RUN EXAMPLE: `nums = [4, 1, -1, 2, -1, 2, 3], k = 2`
+
+   Step 1: Build Frequency Dictionary (`freq`)
+   ┌─────────┬───────────┐
+   │  Number │ Frequency │
+   ├─────────┼───────────┤
+   │    4    │     1     │
+   │    1    │     1     │
+   │   -1    │     2     │
+   │    2    │     2     │
+   │    3    │     1     │
+   └─────────┴───────────┘
+
+   Step 2: Convert to `(value, key)` Tuples (`freq_list`)
+   freq_list = [ (1, 4), (1, 1), (2, -1), (2, 2), (1, 3) ]
+
+   Step 3: Sort in Reverse Order (`freq_list.sort(reverse=True)`)
+   Index:         0        1        2       3       4
+   freq_list = [ (2, 2), (2, -1), (1, 4), (1, 3), (1, 1) ]
+                  ▲        ▲
+                  └────┬───┘
+                  Top k = 2 elements
+
+   Step 4: Extract `freq_list[i][1]` for `i` in `range(2)`
+   - i = 0 -> result.append(2)
+   - i = 1 -> result.append(-1)
+
+   Final Result: [2, -1]
+
+--------------------------------------------------------------------------------
+COMPLEXITY ANALYSIS:
+--------------------------------------------------------------------------------
+* Time Complexity:  O(N log N)
+  - Building the frequency dictionary takes O(N) time.
+  - Creating the tuple list takes O(U) time, where U is the number of unique 
+    elements (U <= N).
+  - Sorting the tuple list takes O(U log U) time, which in the worst case (when 
+    all elements are unique, U = N) is O(N log N).
+  - Extracting the top `k` elements takes O(k) time.
+  - Overall time complexity: O(N log N).
+
+* Space Complexity: O(N)
+  In the worst case where all elements are unique, the dictionary `freq` and 
+  `freq_list` each store N entries, requiring O(N) extra space.
+
+--------------------------------------------------------------------------------
+PYTHON SOLUTION:
+--------------------------------------------------------------------------------
+class Solution:
+    def topKFrequent(self, nums: list[int], k: int) -> list[int]:
+        freq = {}
+        for num in nums:
+            if num in freq:
+                freq[num] += 1
+            else:
+                freq[num] = 1
+                
+        freq_list = []
+        for key, value in freq.items():
+            freq_list.append((value, key))
+            
+        freq_list.sort(reverse=True)
+        
+        result = []
+        for i in range(k):
+            result.append(freq_list[i][1])
+            
+        return result
