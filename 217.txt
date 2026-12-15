@@ -1,0 +1,101 @@
+================================================================================
+LeetCode 217: Contains Duplicate
+================================================================================
+
+PROBLEM STATEMENT:
+Given an integer array `nums`, return `true` if any value appears at least 
+twice in the array, and return `false` if every element is distinct.
+
+--------------------------------------------------------------------------------
+INTUITION & APPROACH:
+--------------------------------------------------------------------------------
+A brute-force approach would compare every element with every other element 
+(taking O(N^2) time), or sort the array first (taking O(N log N) time). 
+
+Instead, we can trade a small amount of extra memory for speed by using a 
+HashSet (`set()`). A HashSet stores only unique elements and allows us to check 
+for membership and insert elements in O(1) average time. This lets us solve 
+the problem in a single pass!
+
+STEP-BY-STEP BREAKDOWN:
+1. Initialization:
+   Create an empty HashSet named `hset` to keep track of all the elements we 
+   have seen so far.
+
+2. Iteration:
+   Loop through each element `i` in the `nums` array.
+
+3. Membership Check & Insertion:
+   - Check if `i` is already present in `hset`:
+     * If `i` IS in `hset`: We have encountered this number before! Immediately 
+       return `True` (early exit—no need to check the rest of the array).
+     * If `i` is NOT in `hset`: Add `i` to `hset` so we remember it for future 
+       iterations.
+
+4. Final Result:
+   If the loop finishes checking every element in the array without triggering 
+   an early return, it means every element is distinct. Return `False`.
+
+--------------------------------------------------------------------------------
+VISUAL WALKTHROUGH (ASCII DIAGRAMS):
+--------------------------------------------------------------------------------
+
+1. HASHSET LOOKUP & INSERTION FLOW:
+
+   Incoming `i` ──► [ Is `i` in `hset`? ] ──( YES )──► Return True (Duplicate!)
+                             │
+                           ( NO )
+                             │
+                             ▼
+                     [ Add `i` to `hset` ] ──► Continue Loop
+
+
+2. DRY RUN EXAMPLE 1 (Duplicate Exists): `nums = [1, 2, 3, 1]`
+
+   Step 1: i = 1 (Not in hset -> Add 1)
+   hset: { 1 }
+
+   Step 2: i = 2 (Not in hset -> Add 2)
+   hset: { 1, 2 }
+
+   Step 3: i = 3 (Not in hset -> Add 3)
+   hset: { 1, 2, 3 }
+
+   Step 4: i = 1 (Found in hset! -> Early Exit)
+   hset: { 1, 2, 3 }  <── Collision with `1`!
+   Result: Return True
+
+
+3. DRY RUN EXAMPLE 2 (All Distinct): `nums = [1, 2, 3, 4]`
+
+   Step 1: i = 1  ──► hset: { 1 }
+   Step 2: i = 2  ──► hset: { 1, 2 }
+   Step 3: i = 3  ──► hset: { 1, 2, 3 }
+   Step 4: i = 4  ──► hset: { 1, 2, 3, 4 }
+
+   End of Loop: No duplicates found.
+   Result: Return False
+
+--------------------------------------------------------------------------------
+COMPLEXITY ANALYSIS:
+--------------------------------------------------------------------------------
+* Time Complexity:  O(N)
+  We iterate through the array of N elements at most once. Both HashSet lookups 
+  (`in`) and insertions (`add`) take O(1) average time.
+
+* Space Complexity: O(N)
+  In the worst-case scenario (when all elements are distinct), we store all N 
+  elements inside `hset`.
+
+--------------------------------------------------------------------------------
+PYTHON SOLUTION:
+--------------------------------------------------------------------------------
+class Solution:
+    def containsDuplicate(self, nums: list[int]) -> bool:
+        hset = set()
+        for i in nums:
+            if i not in hset:
+                hset.add(i)
+            else:
+                return True
+        return False
